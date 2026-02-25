@@ -3,10 +3,29 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>A班集計</title>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>A班集計 - Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap"
+        rel="stylesheet">
     <style>
-        /* 基本設定 */
+        :root {
+            --primary-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --rca-blue: #0ea5e9;
+            --konren-orange: #f59e0b;
+            --hassei-pink: #ec4899;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -15,317 +34,376 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 10px;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #f5f7fa;
-            border-radius: 16px;
+            font-family: 'Outfit', 'Noto Sans JP', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            height: 100vh;
+            height: 100dvh;
+            /* 動的ビューポートに対応 */
             overflow: hidden;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            position: relative;
+            display: flex;
+            flex-direction: column;
         }
 
+        /* 画面全体コンテナ */
+        .app-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            background: var(--primary-bg);
+        }
+
+        /* ヘッダー */
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--accent-gradient);
             color: white;
-            padding: 20px;
+            padding: calc(8px + var(--safe-top)) 16px 8px;
             text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 20;
+            flex-shrink: 0;
         }
 
         .header h1 {
-            font-size: 24px;
-            font-weight: 800;
-            margin-bottom: 5px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
         }
 
+        .header .subtitle {
+            font-size: 10px;
+            opacity: 0.9;
+            margin-top: 1px;
+            font-weight: 700;
+        }
+
+        /* 接続状態ドット */
         .sync-status {
             position: absolute;
-            top: 15px;
-            right: 15px;
-            z-index: 10;
+            top: calc(10px + var(--safe-top));
+            right: 16px;
         }
 
         .dot {
-            width: 10px;
-            height: 10px;
-            background-color: #ccc;
+            width: 8px;
+            height: 8px;
+            background-color: #fb7185;
             border-radius: 50%;
-            display: inline-block;
+            display: block;
+            box-shadow: 0 0 6px rgba(251, 113, 133, 0.5);
         }
 
         .connected .dot {
-            background-color: #28a745;
-            box-shadow: 0 0 8px #28a745;
-            animation: blink 2s infinite;
+            background-color: #4ade80;
+            box-shadow: 0 0 8px #4ade80;
+            animation: pulse 2s infinite;
         }
 
-        @keyframes blink {
+        @keyframes pulse {
             0% {
-                opacity: 0.4;
+                transform: scale(0.95);
+                opacity: 0.8;
             }
 
             50% {
+                transform: scale(1.1);
                 opacity: 1;
             }
 
             100% {
-                opacity: 0.4;
+                transform: scale(0.95);
+                opacity: 0.8;
             }
         }
 
-        .content {
-            padding: 15px;
-        }
-
-        .section {
-            background: white;
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .section-title {
-            font-size: 16px;
-            font-weight: 800;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 3px solid #e0e0e0;
+        /* メインコンテンツエリア */
+        .main-view {
+            flex: 1;
+            padding: 8px;
+            overflow-y: auto;
             display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 8px;
+            -webkit-overflow-scrolling: touch;
+            /* iOSでのスムーズスクロール */
         }
 
-        .status-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            padding: 5px 0;
-        }
-
-        .status-item {
-            background: #e9ecef;
-            border-radius: 15px;
-            padding: 4px 12px;
-            font-size: 0.85rem;
-            border: 1px solid #ccc;
-            transition: all 0.3s;
-            color: #777;
-        }
-
-        .status-item.completed {
-            background: #84fab0;
-            border-color: #4caf50;
-            color: #155724;
-            font-weight: 800;
+        /* 集計結果セクション */
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .summary-table {
             width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 2px;
+            font-size: 10px;
+            /* さらに小さく */
         }
 
-        .summary-table th,
-        .summary-table td {
-            padding: 10px 4px;
+        .summary-table th {
+            font-weight: 900;
+            padding: 3px;
             text-align: center;
-            border: 1px solid #e0e0e0;
-            font-size: 13px;
+            border-radius: 4px;
         }
 
-        .summary-table th:nth-child(1),
-        .summary-table td:nth-child(1) {
-            width: 70px;
-            font-weight: 800;
-            background: #fafafa;
-            text-align: left;
-            padding-left: 8px;
+        .summary-table td {
+            padding: 3px;
+            text-align: center;
+            background: #f1f5f9;
+            border-radius: 4px;
+            font-weight: 700;
         }
 
-        .rca-header {
-            background: #2196f3;
+        .th-eq {
+            background: #cbd5e1;
+            color: #475569;
+        }
+
+        .th-rca {
+            background: var(--rca-blue);
             color: white;
         }
 
-        .konren-header {
-            background: #ff9800;
+        .th-kon {
+            background: var(--konren-orange);
             color: white;
         }
 
-        .hatsusei-header {
-            background: #e91e63;
+        .th-has {
+            background: var(--hassei-pink);
             color: white;
         }
 
-        .rca-col {
-            background: #e3f2fd;
-            color: #0d47a1;
-            font-weight: 800;
+        .td-eq {
+            background: #f8fafc !important;
+            font-size: 9px;
+            text-align: left !important;
+            padding-left: 4px !important;
         }
 
-        .konren-col {
-            background: #fff3e0;
-            color: #e65100;
-            font-weight: 800;
+        .td-rca {
+            color: var(--rca-blue);
         }
 
-        .hatsusei-col {
-            background: #fce4ec;
-            color: #880e4f;
-            font-weight: 800;
+        .td-kon {
+            color: var(--konren-orange);
         }
 
-        .worker-card {
-            background: white;
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 12px;
-            border: 2px solid #e0e0e0;
+        .td-has {
+            color: var(--hassei-pink);
+            background: #fef2f2 !important;
         }
 
-        .worker-card.has-input {
-            border-color: #4caf50;
-        }
-
-        .worker-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #e0e0e0;
-        }
-
-        .worker-header .name {
-            font-size: 18px;
-            font-weight: 800;
-        }
-
-        .worker-header .check {
-            font-size: 24px;
-            display: none;
-        }
-
-        .worker-card.has-input .check {
-            display: block;
-        }
-
-        .input-grid {
-            display: grid;
-            gap: 8px;
-        }
-
-        .input-row {
-            display: grid;
-            grid-template-columns: 80px 1fr 1fr;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .input-row .label {
-            font-size: 14px;
-            font-weight: 800;
-            color: #555;
-        }
-
-        .input-wrapper {
+        /* 入力エリア（タブパネル） */
+        .worker-panels {
+            flex: 1;
             position: relative;
         }
 
-        .category-label {
-            position: absolute;
-            top: -6px;
-            left: 8px;
+        .worker-panel {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            height: auto;
+        }
+
+        .worker-panel.active {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-row {
             background: white;
-            padding: 0 4px;
-            font-size: 10px;
-            font-weight: 800;
+            border-radius: 8px;
+            padding: 4px 8px;
+            display: grid;
+            grid-template-columns: 70px 1fr 1fr;
+            /* ラベル幅を調整 */
+            gap: 6px;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
         }
 
-        .input-wrapper.rca .category-label {
-            color: #2196f3;
+        .eq-label {
+            font-weight: 900;
+            font-size: 12px;
+            color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .input-wrapper.konren .category-label {
-            color: #ff9800;
+        .field-box {
+            position: relative;
+        }
+
+        .field-tag {
+            position: absolute;
+            top: -4px;
+            left: 4px;
+            font-size: 7px;
+            font-weight: 900;
+            background: white;
+            padding: 0 2px;
+            border-radius: 2px;
+            z-index: 1;
+            line-height: 1;
+        }
+
+        .field-rca .field-tag {
+            color: var(--rca-blue);
+        }
+
+        .field-kon .field-tag {
+            color: var(--konren-orange);
         }
 
         input[type="number"] {
             width: 100%;
-            padding: 12px 8px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 700;
+            height: 36px;
+            /* 高さを抑える */
+            border: 1.5px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 900;
             text-align: center;
+            background: #f8fafc;
+            color: var(--text-main);
+            transition: all 0.2s;
+            -moz-appearance: textfield;
         }
 
-        .input-wrapper.rca input {
-            border-color: #2196f3;
-            background: #e3f2fd;
-            color: #0d47a1;
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
         }
 
-        .input-wrapper.konren input {
-            border-color: #ff9800;
-            background: #fff3e0;
-            color: #e65100;
+        input:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
         }
 
-        .reset-info {
+        .field-rca input:focus {
+            border-color: var(--rca-blue);
+        }
+
+        .field-kon input:focus {
+            border-color: var(--konren-orange);
+        }
+
+        /* フッタータブバー */
+        .tab-bar {
+            background: white;
+            display: flex;
+            padding: 6px 6px calc(6px + var(--safe-bottom));
+            gap: 6px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+            z-index: 30;
+            flex-shrink: 0;
+        }
+
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 2px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-weight: 900;
             font-size: 11px;
-            color: #999;
-            text-align: center;
-            margin-top: 10px;
-            padding-bottom: 5px;
+            border: none;
+            transition: all 0.2s;
+            position: relative;
         }
 
-        .calculation-note {
-            font-size: 10px;
-            color: #aaa;
-            text-align: center;
-            margin-bottom: 15px;
+        .tab-item.active {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
         }
 
-        /* 読み込み中オーバーレイ */
+        .tab-indicator {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 5px;
+            height: 5px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: none;
+            border: 1px solid white;
+        }
+
+        .tab-item.has-data .tab-indicator {
+            display: block;
+        }
+
+        /* 補助情報 */
+        .info-bar {
+            padding: 4px 12px;
+            font-size: 8px;
+            color: #94a3b8;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            background: var(--primary-bg);
+            flex-shrink: 0;
+        }
+
+        /* 読み込み/リセット表示 */
         #loadingOverlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.9);
+            inset: 0;
+            background: rgba(255, 255, 255, 0.95);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 1000;
-            transition: opacity 0.5s;
+            transition: opacity 0.4s;
         }
 
         .spinner {
-            width: 40px;
-            height: 40px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #764ba2;
+            width: 28px;
+            height: 28px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4f46e5;
             border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-bottom: 15px;
+            animation: spin 0.8s linear infinite;
         }
 
         @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
             100% {
                 transform: rotate(360deg);
             }
@@ -334,71 +412,76 @@
 </head>
 
 <body>
-    <!-- 読み込み中表示 -->
     <div id="loadingOverlay">
         <div class="spinner"></div>
-        <p style="font-weight: bold; color: #764ba2;">データを同期中...</p>
+        <p style="margin-top: 12px; font-weight: 900; color: #4f46e5; font-size: 14px;">SYNCING DATA...</p>
     </div>
 
-    <div class="container">
+    <div class="app-container">
         <div id="syncStatus" class="sync-status"><span class="dot"></span></div>
 
-        <div class="header">
-            <h1>🏭 A班集計</h1>
-            <p id="todayDate" class="subtitle" style="opacity: 0.9; font-weight: bold;"></p>
-        </div>
+        <header class="header">
+            <h1 id="headerTitle">🏭 A班集計</h1>
+            <div id="todayDate" class="subtitle">2026.02.23</div>
+        </header>
 
-        <div class="content">
-            <div class="section">
-                <div class="section-title">✅ 入力状況</div>
-                <div class="status-container">
-                    <span class="status-item" id="status-hirayama">平山</span>
-                    <span class="status-item" id="status-hikida">匹田</span>
-                    <span class="status-item" id="status-mukai">向井</span>
-                    <span class="status-item" id="status-oumi">大海</span>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">📊 集計結果</div>
+        <div class="main-view">
+            <!-- 集計サマリー -->
+            <section class="summary-card">
                 <table class="summary-table">
                     <thead>
                         <tr>
-                            <th>設備</th>
-                            <th class="rca-header">RCA</th>
-                            <th class="konren-header">混練</th>
-                            <th class="hatsusei-header">発生量</th>
+                            <th class="th-eq">設備</th>
+                            <th class="th-rca">RCA</th>
+                            <th class="th-kon">混練</th>
+                            <th class="th-has">発生</th>
                         </tr>
                     </thead>
-                    <tbody id="summaryBody"></tbody>
+                    <tbody id="summaryBody">
+                        <!-- JSで生成 -->
+                    </tbody>
                 </table>
-            </div>
+            </section>
 
-            <div class="section">
-                <div class="section-title">✏️ 作業者別入力</div>
-                <div id="worker-inputs-container"></div>
+            <!-- 入力パネルコンテナ -->
+            <div id="worker-panels-container" class="worker-panels">
+                <!-- JSで各作業者のパネルを生成 -->
             </div>
-
-            <div class="reset-info" id="resetDisplay">※ 入力内容は毎日17:00に自動リセットされます</div>
-            <div id="lastResetDisplay"
-                style="font-size: 10px; color: #bbb; text-align: center; margin-bottom: 10px; min-height: 15px;"></div>
-            <div class="calculation-note">※ 発生量 = (RCA + 混練) / 24 で算出</div>
         </div>
+
+        <!-- 補助情報バー -->
+        <div class="info-bar">
+            <span id="lastResetDisplay">最終: 02/23 17:00</span>
+            <span id="resetTimerSign" style="cursor: pointer;">17:00に自動リセット</span>
+        </div>
+
+        <!-- 下部ナビゲーション（タブ） -->
+        <nav class="tab-bar">
+            <button class="tab-item active" onclick="switchTab('hirayama')" id="tab-hirayama">
+                <span class="tab-indicator"></span>
+                平山
+            </button>
+            <button class="tab-item" onclick="switchTab('hikida')" id="tab-hikida">
+                <span class="tab-indicator"></span>
+                匹田
+            </button>
+            <button class="tab-item" onclick="switchTab('mukai')" id="tab-mukai">
+                <span class="tab-indicator"></span>
+                向井
+            </button>
+            <button class="tab-item" onclick="switchTab('oumi')" id="tab-oumi">
+                <span class="tab-indicator"></span>
+                大海
+            </button>
+        </nav>
     </div>
 
-    <!-- 外部設定ファイルの読み込み -->
     <script src="../../../../config/firebase_config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
     <script>
-        const now = new Date();
-        document.getElementById('todayDate').textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
-
-        // firebaseConfig は外部ファイルから読み込まれます
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-
+        // データ定義
         const equipments = [
             { id: 'd21', name: 'D21' }, { id: '17bg', name: '17BG' },
             { id: '12ep', name: '12EP' }, { id: '16ep', name: '16EP' },
@@ -409,197 +492,177 @@
             { id: 'mukai', name: '向井' }, { id: 'oumi', name: '大海' }
         ];
 
-        function init() {
-            const tbody = document.getElementById('summaryBody');
-            tbody.innerHTML = equipments.map(eq => `
+        let activeWorkerId = 'hirayama';
+
+        // 初期化
+        function initUI() {
+            // 日付表示
+            const now = new Date();
+            document.getElementById('todayDate').textContent = `${now.getFullYear()}.${(now.getMonth() + 1).toString().padStart(2, '0')}.${now.getDate().toString().padStart(2, '0')}`;
+
+            // サマリーテーブル生成
+            const summaryBody = document.getElementById('summaryBody');
+            summaryBody.innerHTML = equipments.map(eq => `
                 <tr>
-                    <td class="equipment-name">${eq.name}</td>
-                    <td class="rca-col" id="sum-${eq.id}-rca">0.0</td>
-                    <td class="konren-col" id="sum-${eq.id}-konren">0.0</td>
-                    <td class="hatsusei-col" id="sum-${eq.id}-hassei">0.0</td>
+                    <td class="td-eq highlight">${eq.name}</td>
+                    <td class="td-rca" id="sum-${eq.id}-rca">0.0</td>
+                    <td class="td-kon" id="sum-${eq.id}-konren">0.0</td>
+                    <td class="td-has" id="sum-${eq.id}-hassei">0.0</td>
                 </tr>
             `).join('');
 
-            const container = document.getElementById('worker-inputs-container');
+            // パネル生成
+            const container = document.getElementById('worker-panels-container');
             container.innerHTML = workers.map(w => `
-                <div class="worker-card" id="worker-${w.id}">
-                    <div class="worker-header"><span class="name">${w.name}</span><span class="check">✅</span></div>
-                    <div class="input-grid">
-                        ${equipments.map(eq => `
-                            <div class="input-row">
-                                <span class="label">${eq.name}</span>
-                                <div class="input-wrapper rca"><span class="category-label">RCA</span><input type="number" id="${w.id}-${eq.id}-rca" step="0.1" inputmode="decimal"></div>
-                                <div class="input-wrapper konren"><span class="category-label">混練</span><input type="number" id="${w.id}-${eq.id}-konren" step="0.1" inputmode="decimal"></div>
+                <div class="worker-panel ${w.id === activeWorkerId ? 'active' : ''}" id="panel-${w.id}">
+                    ${equipments.map(eq => `
+                        <div class="input-row">
+                            <div class="eq-label">${eq.name}</div>
+                            <div class="field-box field-rca">
+                                <span class="field-tag">RCA</span>
+                                <input type="number" id="${w.id}-${eq.id}-rca" step="0.1" inputmode="decimal">
                             </div>
-                        `).join('')}
-                    </div>
+                            <div class="field-box field-kon">
+                                <span class="field-tag">混練</span>
+                                <input type="number" id="${w.id}-${eq.id}-konren" step="0.1" inputmode="decimal">
+                            </div>
+                        </div>
+                    `).join('')}
                 </div>
             `).join('');
 
-            // イベントリスナーの登録
-            document.querySelectorAll('input').forEach(i => {
-                // 入力時の同期
-                i.addEventListener('input', (e) => {
+            // インプットイベント
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', (e) => {
                     const val = parseFloat(e.target.value);
                     database.ref('inputs/' + e.target.id).set(isNaN(val) ? null : val);
                 });
-                // フォーカス時に全選択（入力しやすくする）
-                i.addEventListener('focus', (e) => {
-                    e.target.select();
-                });
+                input.addEventListener('focus', (e) => e.target.select());
             });
 
-            // 手動リセットの隠し機能（5回タップで実行）
-            let tapCount = 0;
-            document.getElementById('resetDisplay').addEventListener('click', () => {
-                tapCount++;
-                if (tapCount >= 5) {
-                    if (confirm('【緊急】データを今すぐ全てリセットしますか？')) {
-                        forceReset();
-                    }
-                    tapCount = 0;
+            // 手動リセット（隠し）
+            let taps = 0;
+            document.getElementById('resetTimerSign').addEventListener('click', () => {
+                taps++;
+                if (taps >= 5) {
+                    if (confirm('全てのデータをリセットしますか？')) forceReset();
+                    taps = 0;
                 }
-                setTimeout(() => { tapCount = 0; }, 3000);
+                setTimeout(() => taps = 0, 3000);
             });
         }
 
-        let serverTimeOffset = 0;
-        let isOffsetLoaded = false;
+        // タブ切り替え
+        function switchTab(workerId) {
+            activeWorkerId = workerId;
+            document.querySelectorAll('.tab-item').forEach(btn => btn.classList.toggle('active', btn.id === `tab-${workerId}`));
+            document.querySelectorAll('.worker-panel').forEach(panel => panel.classList.toggle('active', panel.id === `panel-${workerId}`));
 
-        firebase.database().ref('.info/serverTimeOffset').on('value', (snap) => {
+            // ヘッダータイトル更新
+            document.getElementById('headerTitle').textContent = `🏭 ${workers.find(w => w.id === workerId).name}入力中`;
+        }
+
+        // --- Firebase 連携 ---
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // オフセット取得と自動リセットチェック
+        let serverTimeOffset = 0;
+        database.ref('.info/serverTimeOffset').on('value', (snap) => {
             serverTimeOffset = snap.val() || 0;
-            isOffsetLoaded = true;
-            // オフセットが取得できたら一度リセット確認を行う
             checkAutoReset();
         });
 
-        function getServerTime() {
-            return new Date(Date.now() + serverTimeOffset);
-        }
+        function getServerTime() { return new Date(Date.now() + serverTimeOffset); }
 
         function checkAutoReset() {
-            if (!isOffsetLoaded) return;
-
             const now = getServerTime();
-            let targetTime = new Date(now.getTime());
-            targetTime.setHours(17, 0, 0, 0);
-
-            // 17時前なら「昨日の17時」を基準にする
-            if (now < targetTime) {
-                targetTime.setDate(targetTime.getDate() - 1);
-            }
+            let target = new Date(now.getTime());
+            target.setHours(17, 0, 0, 0);
+            if (now < target) target.setDate(target.getDate() - 1);
 
             database.ref('lastResetAt').once('value').then((snap) => {
-                const lastResetAtStr = snap.val();
-                const lastResetAt = lastResetAtStr ? new Date(lastResetAtStr) : new Date(0);
-
-                // もし最後にリセットした時間が、目標の時間(今日の17時)より前ならリセット実行
-                if (lastResetAt < targetTime) {
-                    executeReset(now);
-                }
+                const last = snap.val() ? new Date(snap.val()) : new Date(0);
+                if (last < target) executeReset(now);
             });
         }
 
-        function executeReset(resetTime) {
-            let targetTime = new Date(resetTime.getTime());
-            targetTime.setHours(17, 0, 0, 0);
-            if (resetTime < targetTime) targetTime.setDate(targetTime.getDate() - 1);
-
-            database.ref('lastResetAt').transaction((currentValue) => {
-                const lastResetAt = currentValue ? new Date(currentValue) : new Date(0);
-                if (lastResetAt < targetTime) {
-                    return resetTime.toISOString();
-                }
-                return; // 既に誰かがリセット済みなら更新しない
-            }, (error, committed) => {
-                if (error) {
-                    console.error("Transaction failed: ", error);
-                } else if (committed) {
-                    // ルール変更により可能になった高速な一括削除
-                    database.ref('inputs').remove();
-                    console.log("17:00の自動リセットを完了しました");
-                }
+        function executeReset(time) {
+            database.ref('lastResetAt').transaction((curr) => {
+                const last = curr ? new Date(curr) : new Date(0);
+                const target = new Date(time.getTime());
+                target.setHours(17, 0, 0, 0);
+                if (time < target) target.setDate(target.getDate() - 1);
+                return (last < target) ? time.toISOString() : undefined;
+            }, (err, comm) => {
+                if (comm) database.ref('inputs').remove();
             });
         }
 
         function forceReset() {
             const now = getServerTime();
-
-            // ルート全体でアトミックに「時刻更新」と「データ削除」を同時に行う（最も安全で確実な方法）
-            database.ref().update({
-                lastResetAt: now.toISOString(),
-                inputs: null
-            }).then(() => {
-                alert('データをリセットしました');
-            }).catch(error => {
-                console.error("手動リセット失敗: ", error);
-                alert('リセットに失敗しました。');
-            });
+            database.ref().update({ lastResetAt: now.toISOString(), inputs: null })
+                .then(() => alert('リセットしました'));
         }
 
-        // リセット時刻のリアルタイム表示
-        database.ref('lastResetAt').on('value', (snap) => {
-            const val = snap.val();
-            if (val) {
-                const d = new Date(val);
-                const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
-                document.getElementById('lastResetDisplay').textContent = `最終更新(リセット): ${timeStr}`;
-            } else {
-                document.getElementById('lastResetDisplay').textContent = `最終更新(リセット): 未設定（リセット記録なし）`;
-            }
-        });
-
-        // 初期化実行
-        init();
-
-        // 定期的なリセットチェック
-        setInterval(checkAutoReset, 60000);
-
-        // 接続状態の監視
-        firebase.database().ref('.info/connected').on('value', (snap) => {
-            const isConnected = snap.val() === true;
-            document.getElementById('syncStatus').className = isConnected ? 'sync-status connected' : 'sync-status';
-        });
-
-        // データのリアルタイム反映
+        // リアルタイム反映
         database.ref('inputs').on('value', (snap) => {
             const data = snap.val() || {};
 
-            // 初回読み込み完了後にオーバーレイを消す
+            // ローディング消去
             const overlay = document.getElementById('loadingOverlay');
             if (overlay) {
                 overlay.style.opacity = '0';
-                setTimeout(() => overlay.remove(), 500);
+                setTimeout(() => overlay.remove(), 400);
             }
 
+            // インプット同期 (フォーカス中以外)
             document.querySelectorAll('input').forEach(input => {
                 if (document.activeElement !== input) {
-                    const dbValue = data[input.id] !== undefined ? data[input.id] : '';
-                    if (input.value != dbValue) {
-                        input.value = dbValue;
-                    }
+                    const dbVal = data[input.id] !== undefined ? data[input.id] : '';
+                    if (input.value != dbVal) input.value = dbVal;
                 }
             });
 
-            equipments.forEach(eq => {
-                let rca = 0, kon = 0;
-                workers.forEach(w => {
-                    rca += (data[`${w.id}-${eq.id}-rca`] || 0);
-                    kon += (data[`${w.id}-${eq.id}-konren`] || 0);
-                });
-                document.getElementById(`sum-${eq.id}-rca`).textContent = rca.toFixed(1);
-                document.getElementById(`sum-${eq.id}-konren`).textContent = kon.toFixed(1);
-                document.getElementById(`sum-${eq.id}-hassei`).textContent = ((rca + kon) / 24).toFixed(1);
-            });
+            // 集計、タブインジケータ
+            const summaryData = {};
+            equipments.forEach(eq => { summaryData[eq.id] = { rca: 0, kon: 0 }; });
 
             workers.forEach(w => {
-                let hasVal = equipments.some(eq => data[`${w.id}-${eq.id}-rca`] !== undefined || data[`${w.id}-${eq.id}-konren`] !== undefined);
-                const statusItem = document.getElementById(`status-${w.id}`);
-                statusItem.classList.toggle('completed', hasVal);
-                statusItem.textContent = hasVal ? w.name + ' ✅' : w.name;
-                document.getElementById(`worker-${w.id}`).classList.toggle('has-input', hasVal);
+                let workerHasData = false;
+                equipments.forEach(eq => {
+                    const r = (data[`${w.id}-${eq.id}-rca`] || 0);
+                    const k = (data[`${w.id}-${eq.id}-konren`] || 0);
+                    summaryData[eq.id].rca += r;
+                    summaryData[eq.id].kon += k;
+                    if (r > 0 || k > 0) workerHasData = true;
+                });
+                document.getElementById(`tab-${w.id}`).classList.toggle('has-data', workerHasData);
+            });
+
+            // テーブル更新
+            equipments.forEach(eq => {
+                const s = summaryData[eq.id];
+                document.getElementById(`sum-${eq.id}-rca`).textContent = s.rca.toFixed(1);
+                document.getElementById(`sum-${eq.id}-konren`).textContent = s.kon.toFixed(1);
+                document.getElementById(`sum-${eq.id}-hassei`).textContent = ((s.rca + s.kon) / 24).toFixed(1);
             });
         });
+
+        // ステータス・時刻表示
+        database.ref('lastResetAt').on('value', snap => {
+            if (snap.val()) {
+                const d = new Date(snap.val());
+                document.getElementById('lastResetDisplay').textContent = `最終: ${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
+            }
+        });
+
+        firebase.database().ref('.info/connected').on('value', snap => {
+            document.getElementById('syncStatus').className = snap.val() === true ? 'sync-status connected' : 'sync-status';
+        });
+
+        // 起動
+        initUI();
     </script>
 </body>
 

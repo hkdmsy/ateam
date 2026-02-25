@@ -3,11 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>A班集計 - Premium</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap"
+        rel="stylesheet">
     <style>
         :root {
             --primary-bg: #f8fafc;
@@ -35,7 +38,9 @@
             background-color: var(--primary-bg);
             color: var(--text-main);
             height: 100vh;
-            overflow: hidden; /* スクロール禁止 */
+            height: 100dvh;
+            /* 動的ビューポートに対応 */
+            overflow: hidden;
             display: flex;
             flex-direction: column;
         }
@@ -46,38 +51,40 @@
             display: flex;
             flex-direction: column;
             width: 100%;
-            max-width: 500px; /* モバイルメイン */
+            max-width: 500px;
             margin: 0 auto;
             position: relative;
+            background: var(--primary-bg);
         }
 
         /* ヘッダー */
         .header {
             background: var(--accent-gradient);
             color: white;
-            padding: calc(12px + var(--safe-top)) 16px 12px;
+            padding: calc(8px + var(--safe-top)) 16px 8px;
             text-align: center;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             z-index: 20;
+            flex-shrink: 0;
         }
 
         .header h1 {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 900;
             letter-spacing: 0.5px;
         }
 
         .header .subtitle {
-            font-size: 11px;
+            font-size: 10px;
             opacity: 0.9;
-            margin-top: 2px;
+            margin-top: 1px;
             font-weight: 700;
         }
 
         /* 接続状態ドット */
         .sync-status {
             position: absolute;
-            top: calc(14px + var(--safe-top));
+            top: calc(10px + var(--safe-top));
             right: 16px;
         }
 
@@ -97,61 +104,106 @@
         }
 
         @keyframes pulse {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            50% { transform: scale(1.1); opacity: 1; }
-            100% { transform: scale(0.95); opacity: 0.8; }
+            0% {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
         }
 
         /* メインコンテンツエリア */
         .main-view {
             flex: 1;
             padding: 8px;
-            overflow-y: auto; /* ここだけ必要に応じてスクロール */
+            overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 8px;
+            -webkit-overflow-scrolling: touch;
+            /* iOSでのスムーズスクロール */
         }
 
         /* 集計結果セクション */
         .summary-card {
             background: var(--card-bg);
             border-radius: 12px;
-            padding: 8px;
+            padding: 6px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
             border: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .summary-table {
             width: 100%;
             border-collapse: separate;
             border-spacing: 2px;
-            font-size: 11px;
+            font-size: 10px;
+            /* さらに小さく */
         }
 
         .summary-table th {
             font-weight: 900;
-            padding: 4px;
+            padding: 3px;
             text-align: center;
             border-radius: 4px;
         }
 
         .summary-table td {
-            padding: 4px;
+            padding: 3px;
             text-align: center;
             background: #f1f5f9;
             border-radius: 4px;
             font-weight: 700;
         }
 
-        .th-eq { background: #cbd5e1; color: #475569; }
-        .th-rca { background: var(--rca-blue); color: white; }
-        .th-kon { background: var(--konren-orange); color: white; }
-        .th-has { background: var(--hassei-pink); color: white; }
+        .th-eq {
+            background: #cbd5e1;
+            color: #475569;
+        }
 
-        .td-eq { background: #f8fafc !important; font-size: 10px; text-align: left !important; padding-left: 6px !important; }
-        .td-rca { color: var(--rca-blue); }
-        .td-kon { color: var(--konren-orange); }
-        .td-has { color: var(--hassei-pink); background: #fef2f2 !important; }
+        .th-rca {
+            background: var(--rca-blue);
+            color: white;
+        }
+
+        .th-kon {
+            background: var(--konren-orange);
+            color: white;
+        }
+
+        .th-has {
+            background: var(--hassei-pink);
+            color: white;
+        }
+
+        .td-eq {
+            background: #f8fafc !important;
+            font-size: 9px;
+            text-align: left !important;
+            padding-left: 4px !important;
+        }
+
+        .td-rca {
+            color: var(--rca-blue);
+        }
+
+        .td-kon {
+            color: var(--konren-orange);
+        }
+
+        .td-has {
+            color: var(--hassei-pink);
+            background: #fef2f2 !important;
+        }
 
         /* 入力エリア（タブパネル） */
         .worker-panels {
@@ -162,27 +214,35 @@
         .worker-panel {
             display: none;
             flex-direction: column;
-            gap: 10px;
-            height: 100%;
+            gap: 6px;
+            height: auto;
         }
 
         .worker-panel.active {
             display: flex;
-            animation: fadeIn 0.3s ease-out;
+            animation: fadeIn 0.2s ease-out;
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .input-row {
             background: white;
-            border-radius: 10px;
-            padding: 6px 10px;
+            border-radius: 8px;
+            padding: 4px 8px;
             display: grid;
-            grid-template-columns: 80px 1fr 1fr;
-            gap: 8px;
+            grid-template-columns: 70px 1fr 1fr;
+            /* ラベル幅を調整 */
+            gap: 6px;
             align-items: center;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
             border: 1px solid var(--border-color);
@@ -190,8 +250,11 @@
 
         .eq-label {
             font-weight: 900;
-            font-size: 13px;
+            font-size: 12px;
             color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .field-box {
@@ -200,50 +263,71 @@
 
         .field-tag {
             position: absolute;
-            top: -5px;
-            left: 6px;
-            font-size: 8px;
+            top: -4px;
+            left: 4px;
+            font-size: 7px;
             font-weight: 900;
             background: white;
-            padding: 0 4px;
-            border-radius: 4px;
+            padding: 0 2px;
+            border-radius: 2px;
             z-index: 1;
+            line-height: 1;
         }
 
-        .field-rca .field-tag { color: var(--rca-blue); }
-        .field-kon .field-tag { color: var(--konren-orange); }
+        .field-rca .field-tag {
+            color: var(--rca-blue);
+        }
+
+        .field-kon .field-tag {
+            color: var(--konren-orange);
+        }
 
         input[type="number"] {
             width: 100%;
-            height: 40px;
+            height: 36px;
+            /* 高さを抑える */
             border: 1.5px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 16px;
+            border-radius: 6px;
+            font-size: 15px;
             font-weight: 900;
             text-align: center;
             background: #f8fafc;
             color: var(--text-main);
             transition: all 0.2s;
+            -moz-appearance: textfield;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
         }
 
         input:focus {
             outline: none;
             border-color: #6366f1;
             background: white;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
         }
 
-        .field-rca input:focus { border-color: var(--rca-blue); }
-        .field-kon input:focus { border-color: var(--konren-orange); }
+        .field-rca input:focus {
+            border-color: var(--rca-blue);
+        }
+
+        .field-kon input:focus {
+            border-color: var(--konren-orange);
+        }
 
         /* フッタータブバー */
         .tab-bar {
             background: white;
             display: flex;
-            padding: 8px 8px calc(8px + var(--safe-bottom));
-            gap: 8px;
+            padding: 6px 6px calc(6px + var(--safe-bottom));
+            gap: 6px;
             box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
             z-index: 30;
+            flex-shrink: 0;
         }
 
         .tab-item {
@@ -252,12 +336,12 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 8px 4px;
-            border-radius: 12px;
+            padding: 6px 2px;
+            border-radius: 10px;
             background: #f1f5f9;
             color: #64748b;
             font-weight: 900;
-            font-size: 12px;
+            font-size: 11px;
             border: none;
             transition: all 0.2s;
             position: relative;
@@ -271,10 +355,10 @@
 
         .tab-indicator {
             position: absolute;
-            top: 4px;
-            right: 4px;
-            width: 6px;
-            height: 6px;
+            top: 3px;
+            right: 3px;
+            width: 5px;
+            height: 5px;
             background: #4ade80;
             border-radius: 50%;
             display: none;
@@ -288,11 +372,13 @@
         /* 補助情報 */
         .info-bar {
             padding: 4px 12px;
-            font-size: 9px;
+            font-size: 8px;
             color: #94a3b8;
             text-align: center;
             display: flex;
             justify-content: space-between;
+            background: var(--primary-bg);
+            flex-shrink: 0;
         }
 
         /* 読み込み/リセット表示 */
@@ -309,15 +395,19 @@
         }
 
         .spinner {
-            width: 32px;
-            height: 32px;
+            width: 28px;
+            height: 28px;
             border: 3px solid #f3f3f3;
             border-top: 3px solid #4f46e5;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
 
-        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
     </style>
 </head>
 
@@ -467,7 +557,7 @@
             activeWorkerId = workerId;
             document.querySelectorAll('.tab-item').forEach(btn => btn.classList.toggle('active', btn.id === `tab-${workerId}`));
             document.querySelectorAll('.worker-panel').forEach(panel => panel.classList.toggle('active', panel.id === `panel-${workerId}`));
-            
+
             // ヘッダータイトル更新
             document.getElementById('headerTitle').textContent = `🏭 ${workers.find(w => w.id === workerId).name}入力中`;
         }
@@ -518,7 +608,7 @@
         // リアルタイム反映
         database.ref('inputs').on('value', (snap) => {
             const data = snap.val() || {};
-            
+
             // ローディング消去
             const overlay = document.getElementById('loadingOverlay');
             if (overlay) {
@@ -563,7 +653,7 @@
         database.ref('lastResetAt').on('value', snap => {
             if (snap.val()) {
                 const d = new Date(snap.val());
-                document.getElementById('lastResetDisplay').textContent = `最終: ${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+                document.getElementById('lastResetDisplay').textContent = `最終: ${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
             }
         });
 
